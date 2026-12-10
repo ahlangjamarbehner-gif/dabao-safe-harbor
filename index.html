@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>大宝的安心小港湾</title>
+  <meta name="description" content="专属于大宝的低刺激情绪节律陪伴、三档日轻记录、5 分钟防恐慌启动、温柔急救箱与复诊节律小站" />
+  <meta name="theme-color" content="#f7f4ee" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="安心小港湾" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <script>
+    try {
+      var _p = JSON.parse(localStorage.getItem('dabao_harbor_prefs_v1') || '{}');
+      if (_p.theme === 'night') {
+        document.documentElement.classList.add('boot-night');
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/styles.css?v=2.0" />
+</head>
+<body>
+  <!-- 顶栏（极简柔和，常驻安全角落直达 + 护眼夜色切换） -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-area" id="brand-home" role="button" tabindex="0">
+        <img class="brand-logo" src="assets/icon-192.png" alt="大宝的安心小港湾" />
+        <div class="brand-text">
+          <h1>大宝的安心小港湾</h1>
+          <p class="brand-sub">稳稳呼吸 · 按自己的节奏走</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="pill-btn safety-shortcut" id="btn-quick-safety" title="随时打开安全角落与求助热线">
+          <span>🛟 安全角落</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-toggle-theme" title="切换深海微光护眼夜色">
+          <span id="theme-icon">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主导航（电脑端顶栏下方 / 手机端固定底部柔和导航条） -->
+  <nav class="main-nav" aria-label="主导航">
+    <button type="button" class="nav-tab active" data-view="today">
+      <span class="nav-icon">🌿</span>
+      <span>今日港湾</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="rescue">
+      <span class="nav-icon">🛟</span>
+      <span>温柔急救</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="notes">
+      <span class="nav-icon">💌</span>
+      <span>暖心胶囊</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="report">
+      <span class="nav-icon">📊</span>
+      <span>复诊节律</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="safety">
+      <span class="nav-icon">🛡</span>
+      <span>安全约定</span>
+    </button>
+  </nav>
+
+  <main class="main-container">
+    <!-- ==================== 视图 1：今日港湾（无系统日 + 三档日 + 三行轻记录 + 信号灯） ==================== -->
+    <section class="view-section active" id="view-today">
+      <div class="welcome-banner">
+        <div class="welcome-top-row">
+          <div class="welcome-date" id="today-date-str"></div>
+          <button type="button" class="rest-day-pill" id="btn-rest-day">☁ 开启今日无系统日</button>
+        </div>
+        <h2 class="welcome-greeting" id="today-greeting">大宝，今天也请温柔对待自己</h2>
+        <p class="welcome-whisper" id="today-whisper">系统是为生活服务的，最坏的日子里只要能喘口气就已经很棒了。</p>
+      </div>
+
+      <!-- 今日「无系统日」放假横幅（点击开启后隐藏记录表单，纯享生活零压力） -->
+      <div class="rest-day-card" id="rest-day-card" hidden>
+        <div class="rest-day-icon">☁</div>
+        <h3>今天是「无系统日」</h3>
+        <p>不记录、不复盘、不优化、不算完成率。生活本身就是目的——放心去晒太阳、画画、散步、发呆或者睡个懒觉吧。</p>
+        <button type="button" class="btn-soft btn-sm" id="btn-exit-rest-day">我想随便记两笔（退出无系统日）</button>
+      </div>
+
+      <!-- 温和护航提示条（睡眠少/高亢 48h 护航/低谷抱抱） -->
+      <div class="gentle-alert" id="gentle-alert" hidden></div>
+
+      <!-- 卡片 1：每天只留三行 · 轻记录 -->
+      <div class="harbor-card" id="today-log-card">
+        <div class="card-head">
+          <div>
+            <h3>🌿 今日极简三行记录</h3>
+            <p class="card-sub">只记事实、不评判人格，随时可改，漏记也绝无任何惩罚</p>
+          </div>
+          <span class="saved-badge" id="today-saved-badge" hidden>✓ 今日已记</span>
+        </div>
+
+        <!-- 三档日切换（低能量保底 / 普通日 2h 满分 / 高能量 4h 封顶） -->
+        <div class="field-group">
+          <div class="field-label">今天的能量档位（系统自动替你降压守上限）</div>
+          <div class="tier-grid" id="tier-grid"></div>
+          <p class="tier-hint-box" id="tier-hint-box"></p>
+        </div>
+
+        <!-- 情绪温度 -->
+        <div class="field-group">
+          <div class="field-label">此刻的情绪温度</div>
+          <div class="mood-grid" id="mood-grid"></div>
+          <p class="mood-feedback" id="mood-feedback" hidden></p>
+        </div>
+
+        <!-- 能量评分 0-10 & 睡眠时长 -->
+        <div class="sliders-two-col">
+          <div class="field-group">
+            <div class="sleep-head">
+              <span class="field-label" style="margin:0;">今日能量总分</span>
+              <strong class="sleep-val" id="energy-score-display">6 / 10</strong>
+            </div>
+            <input type="range" id="energy-score-slider" class="harbor-slider" min="0" max="10" step="1" value="6" />
+            <div class="slider-ticks"><span>0（极低）</span><span>5（普通）</span><span>10（极高）</span></div>
+          </div>
+
+          <div class="field-group">
+            <div class="sleep-head">
+              <span class="field-label" style="margin:0;">昨晚睡眠时长</span>
+              <strong class="sleep-val" id="sleep-val-display">7.5 小时</strong>
+            </div>
+            <input type="range" id="sleep-slider" class="harbor-slider" min="0" max="14" step="0.5" value="7.5" />
+            <div class="slider-ticks"><span>0h</span><span>7～9h（舒适区）</span><span>14h</span></div>
+          </div>
+        </div>
+
+        <!-- 7:30 起床锚点 & 复诊/服药状态 -->
+        <div class="field-group">
+          <div class="field-label">作息锚点（7:30 ± 30 分钟起床）与医嘱状态</div>
+          <div class="med-row">
+            <button type="button" class="med-pill" id="btn-wake-anchor" data-wake="on">☀ 7:30±30m 稳稳起床</button>
+            <button type="button" class="med-pill" data-med="taken">💊 今日按医嘱服药</button>
+            <button type="button" class="med-pill" data-med="recovery">🌿 遵医嘱停药恢复期</button>
+          </div>
+        </div>
+
+        <!-- 法考分钟数（普通日 2 小时=100分，低谷 5 分钟=保底，高能量 4 小时=封顶） -->
+        <div class="field-group">
+          <div class="sleep-head">
+            <span class="field-label" style="margin:0;">今日法考学习（5 分钟也如实记！）</span>
+            <strong class="sleep-val" id="law-min-display">0 分钟</strong>
+          </div>
+          <div class="law-chips" id="law-chips"></div>
+          <div class="law-custom-row">
+            <input type="number" id="law-min-input" class="harbor-input" min="0" max="360" step="5" placeholder="或直接填分钟数（如 45）" />
+            <button type="button" class="btn-mini" id="btn-jump-start5">⏱ 卡住了？5 分钟启动</button>
+          </div>
+          <div class="law-praise-banner" id="law-praise-banner" hidden></div>
+        </div>
+
+        <!-- 可选身体/波动信号（方便复诊） -->
+        <div class="field-group">
+          <details class="side-effects-fold" id="side-effects-fold">
+            <summary>＋ 记一条睡眠/情绪小信号或随手备注（选填，供复诊给医生看）</summary>
+            <div class="tag-chips" id="side-effect-chips"></div>
+            <textarea id="today-note-input" class="harbor-textarea" style="margin-top:9px;" rows="2" maxlength="160" placeholder="只记一句事实就好，比如：下午去健身了很舒服 / 昨天睡得稍晚…"></textarea>
+          </details>
+        </div>
+
+        <div class="card-actions">
+          <button type="button" class="btn-primary btn-full" id="btn-save-today">🌿 保存今日轻记录</button>
+          <button type="button" class="btn-soft" id="btn-jump-rescue">卡住了 / 难受 / 睡不着？去温柔急救箱 →</button>
+        </div>
+      </div>
+
+      <!-- 卡片 2：今日 4 个基本盘星灯 -->
+      <div class="harbor-card">
+        <div class="card-head">
+          <div>
+            <h3>✨ 今日基本盘小星灯</h3>
+            <p class="card-sub">吃好、睡好、动一动就是最高优先级，点亮一颗就很棒</p>
+          </div>
+          <span class="anchor-count" id="anchor-count">0 / 4</span>
+        </div>
+        <div class="anchors-grid" id="anchors-grid"></div>
+      </div>
+
+      <!-- 卡片 3：不想打字时的信号灯 -->
+      <div class="harbor-card">
+        <div class="card-head">
+          <div>
+            <h3>💌 不想打字时的「信号灯」</h3>
+            <p class="card-sub">轻点一下自动复制，直接粘贴发微信给<span class="partner-name-echo">男朋友</span>，零解释负担</p>
+          </div>
+        </div>
+        <div class="signals-list" id="signals-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：温柔急救箱（低谷 / 5 分钟防恐慌启动 / 亢奋降速） ==================== -->
+    <section class="view-section" id="view-rescue" hidden>
+      <div class="section-intro">
+        <h2>🛟 温柔急救箱</h2>
+        <p>选此刻最贴近你的状态，不用硬扛，我们只处理眼前这一分钟。</p>
+      </div>
+
+      <div class="rescue-switcher three-col" id="rescue-switcher">
+        <button type="button" class="rescue-tab active" data-rescue="low">
+          <span class="rt-icon">🌧</span>
+          <span class="rt-title">低谷没力气</span>
+          <span class="rt-sub">1 分钟微小成就</span>
+        </button>
+        <button type="button" class="rescue-tab" data-rescue="start5">
+          <span class="rt-icon">⏱</span>
+          <span class="rt-title">恐慌启动不了</span>
+          <span class="rt-sub">5 分钟畏难实验</span>
+        </button>
+        <button type="button" class="rescue-tab" data-rescue="high">
+          <span class="rt-icon">🌪</span>
+          <span class="rt-title">亢奋 / 反刍</span>
+          <span class="rt-sub">呼吸 · 24h 寄存</span>
+        </button>
+      </div>
+
+      <!-- 分支 A：抑郁低谷 -->
+      <div class="rescue-panel active" id="rescue-panel-low">
+        <div class="reassurance-card">
+          <p class="reassurance-lead">「现在难受不是你的错，只是大脑里的化学信号暂时起风了。」</p>
+          <p class="reassurance-sub">废除“一事无成”这种灰滤镜评价。今天不需要变好，只照顾好这一分钟的自己就好。</p>
+        </div>
+
+        <div class="harbor-card capsule-spotlight">
+          <div class="card-head">
+            <h3>💊 拆一颗他藏给你的暖心纸条</h3>
+            <button type="button" class="btn-mini" id="btn-rescue-next-capsule">↻ 再拆一颗</button>
+          </div>
+          <p class="capsule-text" id="rescue-capsule-text"></p>
+        </div>
+
+        <div class="harbor-card">
+          <div class="card-head">
+            <div>
+              <h3>🌱 选一件 1 分钟就能做完的极小事</h3>
+              <p class="card-sub">只挑最轻松的 1 件打勾，今天就已经稳稳过关</p>
+            </div>
+            <button type="button" class="btn-mini subtle" id="btn-reset-tiny">重置</button>
+          </div>
+          <div class="tiny-steps-list" id="tiny-steps-list"></div>
+          <div class="tiny-praise-box" id="tiny-praise-box" hidden></div>
+        </div>
+      </div>
+
+      <!-- 分支 B：专治「再不学来不及了」—— 5 分钟防恐慌启动实验 -->
+      <div class="rescue-panel" id="rescue-panel-start5" hidden>
+        <div class="reassurance-card">
+          <p class="reassurance-lead">「开始不是承认之前已经晚了，而是停止让今天继续变晚。」</p>
+          <p class="reassurance-sub">此刻不要写“我要学 2 小时”——只承诺打开最熟悉的讲义看 <strong>5 分钟</strong>；5 分钟后想停，就完全心安理得地停下来！</p>
+        </div>
+
+        <div class="harbor-card start5-card">
+          <div class="field-group">
+            <div class="sleep-head">
+              <span class="field-label" style="margin:0;">① 开始前，此刻的畏难/恐慌分</span>
+              <strong class="sleep-val" id="dread-before-val">7 / 10</strong>
+            </div>
+            <input type="range" id="dread-before-slider" class="harbor-slider" min="0" max="10" step="1" value="7" />
+          </div>
+
+          <div class="start5-timer-box">
+            <div class="start5-clock" id="start5-clock">05:00</div>
+            <p class="start5-status" id="start5-status">打开最熟悉的一页法考材料，点击下方开始 5 分钟</p>
+            <div class="breath-controls">
+              <button type="button" class="btn-primary" id="btn-start5-toggle">▶ 只学 5 分钟试试</button>
+              <button type="button" class="btn-soft btn-sm" id="btn-start5-done">✓ 我完成了</button>
+            </div>
+          </div>
+
+          <div class="start5-after-box" id="start5-after-box" hidden>
+            <div class="sleep-head" style="margin-top:14px;">
+              <span class="field-label" style="margin:0;">② 结束后，现在的畏难分降到多少啦？</span>
+              <strong class="sleep-val" id="dread-after-val">3 / 10</strong>
+            </div>
+            <input type="range" id="dread-after-slider" class="harbor-slider" min="0" max="10" step="1" value="3" />
+            <div class="tiny-praise-box" id="start5-result-msg" style="margin-top:10px;"></div>
+            <div class="card-actions" style="margin-top:10px;">
+              <button type="button" class="btn-primary btn-sm" id="btn-log-start5">＋ 把这 5 分钟记进今日法考（不追加评价）</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分支 C：偏高轻躁 / 反刍 / 失眠降速 -->
+      <div class="rescue-panel" id="rescue-panel-high" hidden>
+        <div class="harbor-card breath-card">
+          <div class="card-head">
+            <div>
+              <h3>🌊 跟着光圈慢下来，给大脑轻踩刹车</h3>
+              <p class="card-sub">思绪狂飙、反刍停不下来或睡不着时，跟着呼吸 1 分钟</p>
+            </div>
+            <div class="breath-mode-pills">
+              <button type="button" class="btn-mini active" data-bmode="box">4-4-4-4 稳心</button>
+              <button type="button" class="btn-mini" data-bmode="478">4-7-8 助眠</button>
+            </div>
+          </div>
+
+          <div class="breath-stage">
+            <div class="breath-ring-outer" id="breath-ring">
+              <div class="breath-ring-inner">
+                <span class="breath-phase" id="breath-phase">准备好了吗</span>
+                <span class="breath-sec" id="breath-sec">轻点下方开始</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="breath-controls">
+            <button type="button" class="btn-primary" id="btn-breath-toggle">▶ 开始 1 分钟慢呼吸</button>
+            <button type="button" class="btn-mini" id="btn-breath-sound">🔈 潮汐提示音：开</button>
+          </div>
+        </div>
+
+        <div class="harbor-card">
+          <div class="card-head">
+            <div>
+              <h3>🧊 想法 / 冲动「24～48 小时冷静寄存箱」</h3>
+              <p class="card-sub">高能量日想加新目标、冲动网购或熬夜大干一场？先锁在这里睡一觉，好点子绝不会跑！</p>
+            </div>
+          </div>
+          <div class="vault-input-row">
+            <input type="text" id="vault-input" maxlength="100" placeholder="写下此刻冲动的念头或新计划…" autocomplete="off" />
+            <button type="button" class="btn-primary btn-sm" id="btn-add-vault">先寄存冷静</button>
+          </div>
+          <div class="vault-list" id="vault-list"></div>
+        </div>
+
+        <div class="harbor-card">
+          <div class="card-head">
+            <div>
+              <h3>🍃 5-4-3-2-1 感官着陆练习</h3>
+              <p class="card-sub">把停不下来的脑内反刍，稳稳接回此刻安静的房间里</p>
+            </div>
+            <button type="button" class="btn-mini subtle" id="btn-reset-ground">重置</button>
+          </div>
+          <div class="grounding-list" id="grounding-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：暖心胶囊罐（含温柔尼采） & 专属安全计划 ==================== -->
+    <section class="view-section" id="view-notes" hidden>
+      <div class="section-intro">
+        <h2>💌 暖心胶囊罐 & 我的安全计划</h2>
+        <p>罐子里藏着他写给你的温柔话语和几颗尼采微光注脚，下方是你为自己定好的安全约定。</p>
+      </div>
+
+      <div class="harbor-card jar-card">
+        <div class="jar-top-tag">✦ 专属于大宝的暖心胶囊（共 <strong id="capsule-total">22</strong> 颗 · 含温柔尼采微光）</div>
+        <div class="jar-display-box">
+          <p class="jar-quote" id="jar-quote"></p>
+        </div>
+        <div class="jar-actions">
+          <button type="button" class="btn-primary" id="btn-draw-capsule">💊 再拆一颗暖心胶囊</button>
+          <button type="button" class="btn-mini" id="btn-fav-capsule">♡ 收藏这句</button>
+        </div>
+
+        <details class="add-capsule-fold">
+          <summary>✍️ 往罐子里新藏一句专属纸条（给男朋友或未来的自己写）</summary>
+          <div class="add-capsule-body">
+            <textarea id="new-capsule-input" class="harbor-textarea" rows="2" maxlength="140" placeholder="写一句温柔的话放进罐子里，让大宝以后随机拆到…"></textarea>
+            <button type="button" class="btn-primary btn-sm" id="btn-add-capsule">放进暖心罐子</button>
+          </div>
+        </details>
+
+        <div class="fav-capsules-wrap" id="fav-capsules-wrap" hidden>
+          <div class="fav-head">♡ 最喜欢、最能安抚我的句子：</div>
+          <div class="fav-list" id="fav-list"></div>
+        </div>
+      </div>
+
+      <div class="harbor-card">
+        <div class="card-head">
+          <div>
+            <h3>📋 我的安全计划与 48 小时外部校验约定</h3>
+            <p class="card-sub">已按你的恢复期方案预填好温柔初稿，随时可以改成你最舒服的说法</p>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="btn-save-plan">保存计划</button>
+        </div>
+
+        <div class="plan-grid">
+          <div class="field-group">
+            <label class="field-label" for="plan-low-signs">🌧 值得被温柔提醒的「低谷」信号</label>
+            <textarea id="plan-low-signs" class="harbor-textarea" rows="3"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="plan-high-signs">✨ 值得被温柔提醒的「高亢」信号</label>
+            <textarea id="plan-high-signs" class="harbor-textarea" rows="3"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="plan-partner-help">🤝 约定的中性提醒句式（描述行为、不评价人格）</label>
+            <textarea id="plan-partner-help" class="harbor-textarea" rows="3"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="plan-comfort-list">🌿 让我安心回血的小事清单</label>
+            <textarea id="plan-comfort-list" class="harbor-textarea" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：复诊节律图 & 极简防反刍周复盘关闭卡 ==================== -->
+    <section class="view-section" id="view-report" hidden>
+      <div class="section-intro">
+        <h2>📊 复诊节律图 & 防反刍周复盘</h2>
+        <p>只看长期趋势，不拿某一天的发挥审判自己；去医院复诊时一键出图直接给医生看。</p>
+      </div>
+
+      <div class="harbor-card">
+        <div class="report-toolbar">
+          <div class="range-pills">
+            <button type="button" class="btn-mini active" data-range="14">近 14 天</button>
+            <button type="button" class="btn-mini" data-range="30">近 30 天</button>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="btn-export-report-img">🖼 生成复诊参考长图</button>
+        </div>
+
+        <div class="stats-grid" id="report-stats-grid"></div>
+
+        <div class="chart-wrap">
+          <canvas id="rhythm-canvas" width="760" height="440"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span><i class="dot" style="background:#6b8f7b;"></i> 情绪趋势</span>
+          <span><i class="dot" style="background:#9582a8;"></i> 混合烦躁日</span>
+          <span><i class="dot" style="background:rgba(107,143,123,0.28);"></i> 7～9h 舒适睡眠区</span>
+          <span><i class="dot" style="background:#cf8c72;"></i> 睡眠 &lt; 5.5h 留意</span>
+        </div>
+
+        <div class="doctor-notes-box" id="doctor-notes-box"></div>
+      </div>
+
+      <!-- 极简防反刍周复盘关闭卡（每次只留 1 个小改动，到点即停） -->
+      <div class="harbor-card">
+        <div class="card-head">
+          <div>
+            <h3>🔖 本周极简复盘 · 防反刍关闭仪式</h3>
+            <p class="card-sub">只调系统、不评价人格；下周最多只选 1 个小改动，盖章后本周不再重审</p>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="weekly-one-change">下周唯一一个小改动（留空维持现状也完全可以）</label>
+          <input type="text" id="weekly-one-change" class="harbor-input" maxlength="90" placeholder="例如：早上起床后先把最熟的一页讲义放桌上，只启动 5 分钟" />
+        </div>
+        <div class="weekly-close-row">
+          <button type="button" class="btn-primary btn-sm" id="btn-weekly-seal">✓ 盖章关闭本周复盘</button>
+          <span class="weekly-seal-echo" id="weekly-seal-echo"></span>
+        </div>
+      </div>
+
+      <div class="harbor-card">
+        <div class="card-head">
+          <div>
+            <h3>🗓 近期每日记录明细</h3>
+            <p class="card-sub">所有记录仅安全保存在你的本机浏览器里</p>
+          </div>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 5：安全角落、中性约定卡 & 隐私设置 ==================== -->
+    <section class="view-section" id="view-safety" hidden>
+      <div class="section-intro">
+        <h2>🛡 安全角落 & 陪伴约定</h2>
+        <p>难受的时候求助永远是勇敢且被欢迎的事，你从来不需要一个人硬撑。</p>
+      </div>
+
+      <!-- 48 小时外部校验与中性提醒速览卡 -->
+      <div class="harbor-card agreement-card">
+        <div class="card-head">
+          <div>
+            <h3>🤝 咱们的「48 小时规则」与中性提醒约定</h3>
+            <p class="card-sub">被提醒不是指责，而是咱们一起约好的温柔护航开关</p>
+          </div>
+        </div>
+        <div class="agreement-body">
+          <p><strong>• 48 小时冷静原则：</strong>感觉异常好、效率异常高时，仍先按普通日过两天，不加量、不熬夜、不宣布新大计划。</p>
+          <p><strong>• 伴侣中性句式：</strong>只描述行为、不评价人格——<em>“我注意到你这几天睡得很晚 / 想法变多了，我们之前说过这时要聊一聊。”</em></p>
+          <p><strong>• 提前就医信号：</strong>若连续出现睡眠需求明显减少、思绪失控或持续低落加重，由陪伴人一起联系医生，不等固定复诊期限。</p>
+        </div>
+      </div>
+
+      <!-- 紧急求助热线 -->
+      <div class="harbor-card lifeline-card">
+        <div class="card-head">
+          <div>
+            <h3>🤍 需要立刻找人说话或就医时</h3>
+            <p class="card-sub">轻点即可一键拨通，永远有人接住你</p>
+          </div>
+        </div>
+
+        <div class="lifeline-list">
+          <div class="lifeline-item primary-lifeline">
+            <div>
+              <strong id="partner-call-title">呼叫首选陪伴人（男朋友）</strong>
+              <span id="partner-call-desc">在下方填好他的手机号后，难受时点这里 1 秒就能拨通</span>
+            </div>
+            <a class="btn-primary btn-sm" id="btn-call-partner" href="#partner-settings">先去填号码</a>
+          </div>
+
+          <div class="lifeline-item">
+            <div>
+              <strong>全国统一心理援助热线：12356</strong>
+              <span>国家卫健委官方心理援助热线，专业温和倾听</span>
+            </div>
+            <a class="btn-soft btn-sm" href="tel:12356">📞 拨打 12356</a>
+          </div>
+
+          <div class="lifeline-item">
+            <div>
+              <strong>希望 24 热线：400-161-9995</strong>
+              <span>24 小时免费心理危机干预热线</span>
+            </div>
+            <a class="btn-soft btn-sm" href="tel:4001619995">📞 拨打热线</a>
+          </div>
+
+          <div class="lifeline-item">
+            <div>
+              <strong>紧急医疗急救：120</strong>
+              <span>若出现极端痛苦或紧急状况，请立刻寻求现场医疗帮助</span>
+            </div>
+            <a class="btn-soft btn-sm" href="tel:120">📞 拨打 120</a>
+          </div>
+        </div>
+
+        <p class="medical-boundary-note">
+          🌿 温柔医疗边界：本小港湾是日常节律与减负陪伴工具，<strong>不能替代精神科医生的专业评估与复诊</strong>。停药后或服药期间的复诊节奏请一定遵医嘱确认。
+        </p>
+      </div>
+
+      <!-- 联系人与日常偏好设置 -->
+      <div class="harbor-card" id="partner-settings">
+        <div class="card-head">
+          <div>
+            <h3>⚙ 专属陪伴配置</h3>
+            <p class="card-sub">全部仅保存在本机浏览器，100% 私密不上传云端</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="field-group">
+            <label class="field-label" for="set-partner-name">首选陪伴人称呼（如：男朋友）</label>
+            <input type="text" id="set-partner-name" class="harbor-input" maxlength="14" placeholder="男朋友" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="set-partner-phone">他的手机号（用于一键呼叫）</label>
+            <input type="tel" id="set-partner-phone" class="harbor-input" maxlength="20" placeholder="选填，填后可一键拨通" />
+          </div>
+          <div class="field-group full">
+            <label class="field-label" for="set-med-memo">复诊 / 作息备忘（仅给自己看，如：每月确认一次复诊节奏）</label>
+            <input type="text" id="set-med-memo" class="harbor-input" maxlength="60" placeholder="选填，如：起床锚点 7:30，下月记得复诊" />
+          </div>
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="btn-save-settings">✓ 保存配置</button>
+      </div>
+
+      <!-- 数据备份 & 装成手机桌面 App -->
+      <div class="harbor-card">
+        <div class="card-head">
+          <div>
+            <h3>📦 隐私数据备份 & 装成桌面 App</h3>
+            <p class="card-sub">随时导出全部节律记录与暖心纸条，换手机一键恢复</p>
+          </div>
+        </div>
+
+        <div class="backup-actions">
+          <button type="button" class="btn-soft btn-sm" id="btn-export-json">↓ 导出完整备份</button>
+          <button type="button" class="btn-soft btn-sm" id="btn-import-json">↑ 导入备份恢复</button>
+          <input type="file" id="import-json-file" accept="application/json,.json" hidden />
+        </div>
+
+        <div class="pwa-install-guide">
+          <div class="pwa-title">📱 1 分钟把「安心小港湾」装成手机桌面独立 App</div>
+          <p><strong>苹果 iPhone：</strong>微信右上角「···」→ 在默认浏览器（Safari）打开 → 点底部中间「分享 ⎋」→「添加到主屏幕」。</p>
+          <p><strong>安卓手机：</strong>微信右上角「···」→ 在默认浏览器打开 → 浏览器菜单（⋮ / ≡）→「添加到主屏幕 / 安装应用」。</p>
+          <p>装好后桌面会出现柔和的鼠尾草星月图标，全屏无地址栏，没网也能随时记录、做 5 分钟启动和慢呼吸。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>🌿 大宝的安心小港湾 · 100% 本地私密陪伴 · 你必须心怀混沌，才能孕育出一颗跳舞的星</p>
+  </footer>
+
+  <!-- 复诊参考长图预览弹窗 -->
+  <div class="modal-overlay" id="report-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close" id="close-report-modal" aria-label="关闭">×</button>
+      <h3 class="modal-title">📊 复诊参考节律报告图</h3>
+      <p class="modal-tip">已整理好情绪、能量、7:30 起床达标率、睡眠与法考趋势 · 手机/微信请<strong>长按图片保存</strong>，复诊直接给医生看</p>
+      <div class="report-img-wrap" id="report-img-wrap">
+        <img id="report-preview-img" alt="复诊节律报告图" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btn-download-report">↓ 保存高清参考图</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="js/harbor-data.js?v=2.0"></script>
+  <script src="js/app.js?v=2.0"></script>
+</body>
+</html>
